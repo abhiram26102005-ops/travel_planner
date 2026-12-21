@@ -55,3 +55,7 @@ Install JDK 17 or newer and Android SDK Platform 35 / Build Tools 35.0.0 to buil
 ```
 
 The installable debug APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
+
+## E2E and security testing
+
+The Selenium and Appium test suites are under [selenium-tests](./selenium-tests/) and [appium-tests](./appium-tests/). Each includes a 300-case synthetic login-validation matrix; setup instructions are in those folders. Security inventory, findings, dependency notes, workbooks, and the GitHub Actions workflow are documented in [Vulnerability Test Results](./Vulnerability%20Test%20Results/README.md).

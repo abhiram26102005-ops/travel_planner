@@ -1,0 +1,136 @@
+name: Security review
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Prepare report directories and dependencies
+        shell: bash
+        run: |
+          mkdir -p "Vulnerability Test Results/raw"
+          python -m pip install -r "Vulnerability Test Results/requirements.txt"
+
+      - name: Run Semgrep SAST
+        continue-on-error: true
+        shell: bash
+        run: |
+          python -m pip install semgrep
+          semgrep scan --config p/security-audit --json \
+            --output "Vulnerability Test Results/raw/semgrep.json" .
+
+      - name: Run Trivy filesystem and dependency scan
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          format: json
+          output: Vulnerability Test Results/raw/trivy.json
+          exit-code: "0"
+
+      - name: Run Gitleaks secret scan
+        continue-on-error: true
+        shell: bash
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/repo" \
+            -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.24.2 \
+            detect --source=/repo --no-git --redact --exit-code 0 \
+            --report-format json --report-path "/repo/Vulnerability Test Results/raw/gitleaks.json"
+
+      - name: Run npm dependency audit
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          npm audit --json > "Vulnerability Test Results/raw/npm-audit.json" || true
+
+      - name: Audit E2E test dependencies
+        if: ${{ hashFiles('selenium-tests/package-lock.json', 'appium-tests/package-lock.json') != '' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          if [ -f selenium-tests/package-lock.json ]; then
+            npm --prefix selenium-tests audit --json > "Vulnerability Test Results/raw/selenium-audit.json" || true
+          fi
+          if [ -f appium-tests/package-lock.json ]; then
+            npm --prefix appium-tests audit --json > "Vulnerability Test Results/raw/appium-audit.json" || true
+          fi
+
+      - name: Run Python dependency audit when manifests exist
+        if: ${{ hashFiles('requirements.txt', '**/requirements.txt', 'pyproject.toml', '**/pyproject.toml') != '' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          python -m pip install pip-audit
+          pip-audit --requirement "Vulnerability Test Results/requirements.txt" \
+            --format=json > "Vulnerability Test Results/raw/pip-audit.json" || true
+
+      - name: Review dependency changes on pull requests
+        if: github.event_name == 'pull_request'
+        id: dependency_review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: critical
+          comment-summary-in-pr: never
+
+      - name: Run optional safe HTTP header check
+        continue-on-error: true
+        env:
+          DAST_BASE_URL: ${{ vars.DAST_BASE_URL }}
+        run: python "Vulnerability Test Results/scripts/safe_dast.py"
+
+      - name: Generate inventories and reports
+        if: always()
+        env:
+          DEPENDENCY_REVIEW_OUTCOME: ${{ steps.dependency_review.outcome }}
+        run: |
+          python "Vulnerability Test Results/scripts/generate_reports.py" --fail-on-critical
+
+      - name: Publish GitHub Actions summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "Vulnerability Test Results/executive-summary.md" ]; then
+            cat "Vulnerability Test Results/executive-summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Security report generation did not produce an executive summary." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload security and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulnerability-test-results
+          path: |
+            Vulnerability Test Results/
+            selenium-tests/test-cases.xlsx
+            appium-tests/test-cases.xlsx
+          if-no-files-found: warn
+          retention-days: 30

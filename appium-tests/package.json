@@ -1,0 +1,14 @@
+{
+  "name": "wayfarer-appium-e2e",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/login-tests.js"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "^4.29.0"
+  }
+}

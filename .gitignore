@@ -8,3 +8,6 @@ dist/
 local.properties
 *.iml
 .idea/
+__pycache__/
+*.py[cod]
+Vulnerability Test Results/raw/

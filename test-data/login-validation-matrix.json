@@ -1,0 +1,43 @@
+{
+  "emailCases": [
+    { "label": "standard address", "value": "traveler@example.com", "valid": true },
+    { "label": "first and last name", "value": "first.last@example.com", "valid": true },
+    { "label": "plus addressing", "value": "first+tag@example.com", "valid": true },
+    { "label": "uppercase local part", "value": "TRAVELER@example.com", "valid": true },
+    { "label": "underscore local part", "value": "trip_planner@example.com", "valid": true },
+    { "label": "hyphenated local part", "value": "trip-planner@example.org", "valid": true },
+    { "label": "subdomain", "value": "traveler@accounts.example.com", "valid": true },
+    { "label": "digits in local part", "value": "traveler2026@example.net", "valid": true },
+    { "label": "short local part", "value": "a@b.co", "valid": true },
+    { "label": "long local part", "value": "long.traveler.name@example.travel", "valid": true },
+    { "label": "plus and subdomain", "value": "traveler+mobile@accounts.example.org", "valid": true },
+    { "label": "mixed-case address", "value": "Trip.User@Example.COM", "valid": true },
+    { "label": "empty address", "value": "", "valid": false },
+    { "label": "plain text", "value": "traveler", "valid": false },
+    { "label": "missing at sign", "value": "traveler.example.com", "valid": false },
+    { "label": "missing local part", "value": "@example.com", "valid": false },
+    { "label": "missing domain", "value": "traveler@", "valid": false },
+    { "label": "duplicate at sign", "value": "traveler@@example.com", "valid": false },
+    { "label": "space in local part", "value": "trip user@example.com", "valid": false },
+    { "label": "space in domain", "value": "traveler@example .com", "valid": false },
+    { "label": "repeated domain dot", "value": "traveler@example..com", "valid": false },
+    { "label": "leading domain dot", "value": "traveler@.example.com", "valid": false },
+    { "label": "comma in address", "value": "traveler@example,com", "valid": false },
+    { "label": "repeated local dot (browser email syntax)", "value": "traveler..name@example.com", "valid": true },
+    { "label": "trailing punctuation", "value": "traveler@example.com;", "valid": false }
+  ],
+  "passwordCases": [
+    { "label": "empty password", "value": "", "valid": false },
+    { "label": "one character", "value": "a", "valid": false },
+    { "label": "two characters", "value": "ab", "valid": false },
+    { "label": "three characters", "value": "abc", "valid": false },
+    { "label": "four characters", "value": "abcd", "valid": false },
+    { "label": "five characters", "value": "abcde", "valid": false },
+    { "label": "minimum six characters", "value": "abc123", "valid": true },
+    { "label": "mixed characters", "value": "Tr4vel!", "valid": true },
+    { "label": "128 characters", "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "valid": true },
+    { "label": "unicode characters", "value": "travél6", "valid": true },
+    { "label": "six spaces", "value": "      ", "valid": true },
+    { "label": "special characters", "value": " !@#$_", "valid": true }
+  ]
+}

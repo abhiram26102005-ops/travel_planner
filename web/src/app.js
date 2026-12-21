@@ -124,6 +124,7 @@ async function sendPasswordReset() {
 function updateAuthUi(user) {
   currentUser = user;
   const signedIn = Boolean(user);
+  document.querySelector("#app-shell").classList.toggle("auth-required", !signedIn);
   authForm.hidden = signedIn;
   document.querySelector("#signed-in-panel").hidden = !signedIn;
   plannerSection.hidden = !signedIn;

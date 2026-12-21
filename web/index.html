@@ -12,7 +12,7 @@
     <script type="module" src="/src/app.js"></script>
   </head>
   <body>
-    <main class="shell">
+    <main id="app-shell" class="shell auth-required">
       <header class="hero">
         <div class="hero-top">
           <a class="wordmark" href="/" aria-label="Wayfarer home"><span aria-hidden="true">✦</span> WAYFARER</a>
@@ -31,11 +31,15 @@
           <p class="eyebrow">YOUR WAYFARER ACCOUNT</p>
           <h2 id="auth-title">Sign in to use Wayfarer</h2>
           <p id="auth-description">Sign in or create an account to open the planner and travel journal on the website and Android app.</p>
+          <ul class="auth-benefits" aria-label="Wayfarer account features">
+            <li><span aria-hidden="true">✦</span>Plan trips around your interests and budget</li>
+            <li><span aria-hidden="true">↗</span>Keep your travel journal across devices</li>
+          </ul>
         </div>
         <form id="auth-form" class="auth-form">
-          <label class="sr-only" for="email">Email address</label>
+          <label class="auth-label" for="email">Email address</label>
           <input id="email" name="email" type="email" autocomplete="email" placeholder="Email address" maxlength="254" required>
-          <label class="sr-only" for="password">Password</label>
+          <label class="auth-label" for="password">Password</label>
           <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required>
           <div class="auth-actions">
             <button id="auth-submit" class="auth-submit" type="submit" disabled>Sign in</button>

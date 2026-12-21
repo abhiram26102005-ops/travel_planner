@@ -224,6 +224,73 @@ input:focus-visible {
   background: rgba(255, 255, 255, 0.76);
 }
 
+.auth-required {
+  width: min(100% - 40px, 1080px);
+}
+
+.auth-required .hero {
+  min-height: 270px;
+}
+
+.auth-required .auth-panel {
+  grid-template-columns: minmax(0, 0.9fr) minmax(380px, 1.1fr);
+  gap: 36px;
+  margin: 24px 20px 0;
+  padding: clamp(28px, 4vw, 44px);
+  border-color: rgba(28, 48, 44, 0.07);
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 20px 55px rgba(28, 48, 44, 0.09);
+}
+
+.auth-required .auth-copy h2 {
+  margin: 9px 0 8px;
+  font-size: clamp(29px, 3.2vw, 36px);
+  line-height: 1.12;
+}
+
+.auth-required .auth-copy > p:last-child {
+  max-width: 390px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.auth-benefits {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  list-style: none;
+}
+
+.auth-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-benefits li span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--green);
+  border: 1px solid #dcebe1;
+  border-radius: 50%;
+  background: #f4faf6;
+  font-size: 12px;
+}
+
+.auth-label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .auth-copy h2 {
   margin: 5px 0 3px;
   font-family: Georgia, "Times New Roman", serif;
@@ -246,6 +313,11 @@ input:focus-visible {
   gap: 8px;
 }
 
+.auth-required .auth-form {
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
 #auth-form[hidden],
 #signed-in-panel[hidden] {
   display: none;
@@ -264,6 +336,13 @@ input:focus-visible {
   font-size: 11px;
 }
 
+.auth-required .auth-form input {
+  height: 50px;
+  padding-inline: 14px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+
 .auth-form input:focus {
   border-color: rgba(36, 122, 104, 0.55);
 }
@@ -273,6 +352,13 @@ input:focus-visible {
   flex-wrap: wrap;
   grid-column: 1 / -1;
   gap: 6px;
+}
+
+.auth-required .auth-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+  margin-top: 7px;
 }
 
 .auth-submit,
@@ -286,6 +372,13 @@ input:focus-visible {
   font-size: 10px;
   font-weight: 750;
   transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.auth-required .auth-submit {
+  grid-column: 1 / -1;
+  min-height: 49px;
+  border-radius: 11px;
+  font-size: 14px;
 }
 
 .auth-submit {
@@ -306,6 +399,17 @@ input:focus-visible {
 .auth-secondary:hover {
   border-color: #cfe2d7;
   background: #f9fcfa;
+}
+
+.auth-required .auth-secondary {
+  min-height: 42px;
+  padding-inline: 13px;
+  font-size: 12px;
+}
+
+.auth-required #password-reset {
+  border-color: transparent;
+  background: transparent;
 }
 
 .signed-in-panel {
@@ -346,6 +450,11 @@ input:focus-visible {
   color: var(--green);
   font-size: 11px;
   line-height: 1.5;
+}
+
+.auth-required .auth-message {
+  margin: 0;
+  font-size: 12px;
 }
 
 .auth-message:empty {
@@ -1007,6 +1116,52 @@ input::placeholder {
     padding: 15px;
   }
 
+  .auth-required {
+    width: min(100% - 24px, 1080px);
+  }
+
+  .auth-required .auth-panel {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin: 12px 7px 0;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .auth-required .hero {
+    min-height: 250px;
+  }
+
+  .auth-required .hero-stamp {
+    display: none;
+  }
+
+  .auth-required .auth-copy h2 {
+    font-size: 29px;
+  }
+
+  .auth-required .auth-copy > p:last-child {
+    font-size: 13px;
+  }
+
+  .auth-benefits {
+    gap: 9px;
+    margin-top: 18px;
+    font-size: 12px;
+  }
+
+  .auth-required .auth-form input {
+    height: 48px;
+  }
+
+  .auth-required .auth-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-required .auth-secondary {
+    min-height: 44px;
+  }
+
   .auth-copy > p:last-child {
     max-width: 360px;
   }
@@ -1066,6 +1221,17 @@ input::placeholder {
     width: 36px;
     height: 36px;
     font-size: 19px;
+  }
+}
+
+@media (min-width: 541px) and (max-width: 759px) {
+  .auth-required .auth-panel {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .auth-required .auth-form {
+    max-width: 520px;
   }
 
   .map-link {

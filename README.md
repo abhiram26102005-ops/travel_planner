@@ -25,6 +25,8 @@ Import this repository into Vercel and use the repository root as the project ro
 npx.cmd vercel
 ```
 
+The website's **Get the app** button and `/download` URL always redirect to the APK attached to the latest GitHub release. A GitHub Actions workflow builds a new APK and updates that release whenever Android app code or the shared activity catalog changes. Android updates must still be downloaded and installed manually; this is not an in-app updater.
+
 ## Test the shared itinerary planner
 
 Install Node.js 18 or newer and run:

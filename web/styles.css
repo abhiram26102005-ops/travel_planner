@@ -89,6 +89,43 @@ input:focus-visible {
   text-decoration: none;
 }
 
+.hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.download-app {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: #e8f4ec;
+  border: 1px solid rgba(221, 241, 229, 0.3);
+  border-radius: 999px;
+  background: rgba(235, 248, 239, 0.08);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.download-app:hover {
+  border-color: rgba(221, 241, 229, 0.55);
+  background: rgba(235, 248, 239, 0.15);
+}
+
+.download-app span {
+  color: #a5dac4;
+  font-size: 16px;
+}
+
 .wordmark span {
   margin-right: 5px;
 }
@@ -676,6 +713,13 @@ input::placeholder {
     min-height: 257px;
     padding: 21px 21px 31px;
     border-radius: 20px;
+  }
+
+  .download-app {
+    min-height: 33px;
+    gap: 5px;
+    padding-inline: 9px;
+    font-size: 8px;
   }
 
   .hero-copy {

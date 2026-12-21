@@ -1,0 +1,53 @@
+name: Build and publish Android app
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "web/shared/**"
+      - "build.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - "settings.gradle"
+      - ".github/workflows/android-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build installable APK
+        run: |
+          chmod +x ./gradlew
+          version_code=$((100000 + GITHUB_RUN_NUMBER))
+          ./gradlew :app:assembleDebug -PappVersionCode="$version_code" --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk wayfarer.apk
+
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version_code=$((100000 + GITHUB_RUN_NUMBER))
+          gh release create "wayfarer-app-$version_code" wayfarer.apk \
+            --title "Wayfarer Android $version_code" \
+            --notes "Automatically built from commit $GITHUB_SHA." \
+            --latest \
+            --target "$GITHUB_SHA"

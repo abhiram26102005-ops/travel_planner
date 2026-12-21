@@ -1,5 +1,12 @@
 {
   "outputDirectory": "web",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/abhiram26102005-ops/travel_planner/releases/latest/download/wayfarer.apk",
+      "permanent": false
+    }
+  ]
 }

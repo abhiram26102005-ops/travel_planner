@@ -18,8 +18,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -44,49 +51,7 @@ public class MainActivity extends Activity {
     private final Set<String> selectedInterests = new HashSet<>();
     private LinearLayout resultsContainer;
     private String generatedItinerary = "";
-
-    private static final List<ActivityIdea> IDEAS = Arrays.asList(
-            new ActivityIdea("Scenic viewpoint walk", "Nature", 8, 2, "Start with a relaxed walk and a great city overview.", "🌿"),
-            new ActivityIdea("Botanical garden visit", "Nature", 12, 2, "Wander shaded paths and seasonal garden displays.", "🌷"),
-            new ActivityIdea("Riverside or coastal trail", "Nature", 10, 3, "Follow a local waterside route at your own pace.", "🌊"),
-            new ActivityIdea("Neighborhood food market", "Food", 18, 2, "Sample regional bites and browse local produce stalls.", "🥐"),
-            new ActivityIdea("Street-food tasting walk", "Food", 24, 3, "Try a few signature flavors from independent vendors.", "🍜"),
-            new ActivityIdea("Hands-on cooking class", "Food", 48, 3, "Learn a regional recipe with a local-style cooking session.", "🍳"),
-            new ActivityIdea("Historic district wander", "Culture", 8, 2, "Explore landmark streets, architecture, and small squares.", "🏛️"),
-            new ActivityIdea("Local history museum", "Culture", 20, 2, "Get context for the city's stories and traditions.", "🖼️"),
-            new ActivityIdea("Gallery and design quarter", "Culture", 16, 2, "Discover independent galleries and creative studios.", "🎨"),
-            new ActivityIdea("Guided old-town tour", "Culture", 32, 3, "Join a guided introduction to the area's history.", "🚶"),
-            new ActivityIdea("Bike tour through the city", "Adventure", 30, 3, "Cover more ground on a guided or self-guided ride.", "🚲"),
-            new ActivityIdea("Outdoor climbing or zipline", "Adventure", 58, 4, "Add an active outdoor challenge to your day.", "🧗"),
-            new ActivityIdea("Kayak or paddle session", "Adventure", 42, 3, "See the surroundings from the water (conditions permitting).", "🛶"),
-            new ActivityIdea("Independent boutiques stroll", "Shopping", 14, 2, "Browse locally made goods and neighborhood shops.", "🛍️"),
-            new ActivityIdea("Craft and vintage market", "Shopping", 12, 2, "Look for one-of-a-kind souvenirs and vintage finds.", "🧵"),
-            new ActivityIdea("Spa or thermal-bath break", "Relaxation", 45, 1, "Make space for an unhurried restorative pause.", "🫧"),
-            new ActivityIdea("Park picnic and downtime", "Relaxation", 16, 1, "Take a breather with a simple picnic in a local green space.", "🧺"),
-            new ActivityIdea("Sunset lookout", "Nature", 5, 1, "Wind down the day at a scenic public viewpoint.", "🌅"),
-            new ActivityIdea("Coffeehouse and people-watching", "Food", 10, 1, "Take a slow break at an independent neighborhood cafe.", "☕"),
-            new ActivityIdea("Evening live-music venue", "Culture", 28, 2, "Finish with a live local performance or music session.", "🎶"),
-            new ActivityIdea("Public art and mural walk", "Culture", 8, 2, "Follow a self-guided route to street art and public installations.", "🧱"),
-            new ActivityIdea("Architecture photo walk", "Culture", 8, 2, "Notice the details on a self-guided architecture stroll.", "📷"),
-            new ActivityIdea("Neighborhood ferry ride", "Nature", 18, 2, "Take a short public ferry ride for a different city perspective.", "⛴️"),
-            new ActivityIdea("Waterfront boardwalk stroll", "Relaxation", 6, 1, "Enjoy an easy walk and a pause beside the water.", "🌤️"),
-            new ActivityIdea("Local dessert tasting", "Food", 20, 2, "Try a few regional sweets from neighborhood bakeries.", "🍰"),
-            new ActivityIdea("Coffee roastery visit", "Food", 16, 2, "Learn about local coffee and sample a fresh cup.", "☕"),
-            new ActivityIdea("Regional craft workshop", "Culture", 38, 3, "Try a hands-on craft inspired by local traditions.", "🧶"),
-            new ActivityIdea("Small theater performance", "Culture", 34, 2, "Catch an evening performance from a local company.", "🎭"),
-            new ActivityIdea("Public garden yoga session", "Relaxation", 18, 1, "Stretch and reset with a gentle outdoor session.", "🧘"),
-            new ActivityIdea("Neighborhood photography loop", "Nature", 8, 2, "Capture everyday street scenes on a short walking loop.", "📸"),
-            new ActivityIdea("Local bookshop browse", "Shopping", 12, 1, "Browse independent bookshops for local voices and souvenirs.", "📚"),
-            new ActivityIdea("Design store discoveries", "Shopping", 18, 2, "Browse contemporary goods from local makers and designers.", "🪴"),
-            new ActivityIdea("Easy countryside day walk", "Adventure", 20, 4, "Plan a longer marked trail just outside the city center.", "🥾"),
-            new ActivityIdea("Public square evening stroll", "Relaxation", 5, 1, "People-watch and unwind in a lively neighborhood square.", "🌙"),
-            new ActivityIdea("Local sporting event", "Culture", 30, 2, "Experience the city through a local game or sporting event.", "⚽"),
-            new ActivityIdea("Fresh produce cooking demo", "Food", 32, 2, "See how seasonal ingredients feature in regional cooking.", "🥬"),
-            new ActivityIdea("Bike path and park loop", "Adventure", 18, 3, "Ride a mostly flat route linking parks and quiet streets.", "🚴"),
-            new ActivityIdea("Quiet temple or reflection space", "Relaxation", 8, 1, "Take a respectful, unhurried break in a peaceful space.", "🕊️"),
-            new ActivityIdea("Local maker studio visit", "Shopping", 22, 2, "Meet makers and browse small-batch, locally made goods.", "🪡"),
-            new ActivityIdea("Harbor or river cruise", "Nature", 36, 2, "See familiar landmarks from a short sightseeing cruise.", "⛵")
-    );
+    private List<ActivityIdea> ideas;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -95,8 +60,38 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        ideas = loadActivityIdeas();
         buildScreen();
         restoreSavedTrip();
+    }
+
+    private List<ActivityIdea> loadActivityIdeas() {
+        try (InputStream input = getAssets().open("activities.json");
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int length;
+            while ((length = input.read(buffer)) != -1) {
+                output.write(buffer, 0, length);
+            }
+            JSONArray entries = new JSONArray(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            List<ActivityIdea> result = new ArrayList<>();
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject entry = entries.getJSONObject(i);
+                result.add(new ActivityIdea(
+                        entry.getString("name"),
+                        entry.getString("category"),
+                        entry.getInt("cost"),
+                        entry.getInt("effort"),
+                        entry.getString("description"),
+                        entry.getString("emoji")));
+            }
+            if (result.isEmpty()) {
+                throw new IllegalStateException("The shared activity catalog is empty");
+            }
+            return result;
+        } catch (IOException | JSONException exception) {
+            throw new IllegalStateException("Unable to load the shared activity catalog", exception);
+        }
     }
 
     private void buildScreen() {
@@ -301,7 +296,7 @@ public class MainActivity extends Activity {
         int activitiesPerDay = pace.equals("Relaxed") ? 2 : pace.equals("Packed") ? 4 : 3;
         int count = Math.min(days * activitiesPerDay, 42);
         int spendCeiling = Math.max(25, budget);
-        List<ActivityIdea> ranked = new ArrayList<>(IDEAS);
+        List<ActivityIdea> ranked = new ArrayList<>(ideas);
         Collections.sort(ranked, new Comparator<ActivityIdea>() {
             @Override
             public int compare(ActivityIdea first, ActivityIdea second) {

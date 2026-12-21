@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f5">
+    <meta name="description" content="Build a personal travel itinerary around your interests, travel pace, and budget with Wayfarer.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'">
+    <title>Wayfarer — Your trip, thoughtfully planned</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/src/app.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <a class="wordmark" href="/" aria-label="Wayfarer home"><span aria-hidden="true">✦</span> WAYFARER</a>
+        <div class="hero-copy">
+          <p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+          <h1>Your next trip,<br>thoughtfully planned.</h1>
+          <p class="hero-subtitle">A personal itinerary that fits your pace, interests, and budget.</p>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">GO<br><span>YOUR</span><br>OWN WAY</div>
+      </header>
+
+      <section class="planner-card" aria-labelledby="planner-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">A BETTER WAY TO GET AWAY</p>
+            <h2 id="planner-heading">Let's plan your escape</h2>
+          </div>
+          <span class="step-badge">01 <span>/ 01</span></span>
+        </div>
+
+        <form id="planner-form">
+          <label class="field-label" for="destination">WHERE TO?</label>
+          <div class="destination-field">
+            <span aria-hidden="true">⌖</span>
+            <input id="destination" name="destination" type="text" maxlength="80" placeholder="e.g. Kyoto, Japan" autocomplete="country-name" required>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="days">TRIP LENGTH</label>
+              <div class="input-with-suffix"><input id="days" name="days" type="number" min="1" max="14" value="3" required><span>days</span></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="budget">ACTIVITY BUDGET · USD</label>
+              <div class="input-with-prefix"><span>$</span><input id="budget" name="budget" type="number" min="25" max="100000" step="1" value="600" required></div>
+            </div>
+          </div>
+
+          <fieldset class="choice-fieldset">
+            <legend class="field-label">YOUR PACE</legend>
+            <div class="pace-options" id="pace-options">
+              <button type="button" class="pace-option" data-pace="Relaxed" aria-pressed="false">Relaxed</button>
+              <button type="button" class="pace-option is-selected" data-pace="Balanced" aria-pressed="true">Balanced</button>
+              <button type="button" class="pace-option" data-pace="Packed" aria-pressed="false">Packed</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-fieldset interests-fieldset">
+            <legend class="field-label">WHAT DO YOU LOVE? <span>· PICK A FEW</span></legend>
+            <div id="interest-options" class="interest-options"></div>
+          </fieldset>
+
+          <button class="build-button" type="submit"><span aria-hidden="true">✦</span> Build my itinerary <span class="button-arrow" aria-hidden="true">→</span></button>
+          <p class="form-note">Your trip ideas stay on this device for now. Account sync can be added after Firebase is configured.</p>
+        </form>
+      </section>
+
+      <section id="saved-section" class="saved-section" hidden aria-labelledby="saved-heading">
+        <div class="saved-heading">
+          <div><p class="eyebrow">READY WHEN YOU ARE</p><h2 id="saved-heading">Your saved trip</h2></div>
+          <button type="button" id="clear-saved" class="text-button">Clear saved trip</button>
+        </div>
+        <div id="saved-card" class="saved-card"></div>
+      </section>
+
+      <section id="results" class="results" hidden aria-live="polite"></section>
+
+      <footer class="footer">
+        <a class="footer-brand" href="/">✦ WAYFARER</a>
+        <span>Thoughtful trips, made your own.</span>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <span>Activity prices are rough estimates.</span>
+      </footer>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

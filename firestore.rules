@@ -1,0 +1,78 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsUserData(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validTrip() {
+      let trip = request.resource.data;
+      return trip.keys().hasAll([
+               'destination',
+               'days',
+               'budget',
+               'pace',
+               'interests',
+               'estimatedTotal',
+               'itinerary',
+               'tripDate',
+               'status',
+               'createdAt',
+               'updatedAt'
+             ])
+          && trip.keys().hasOnly([
+               'destination',
+               'days',
+               'budget',
+               'pace',
+               'interests',
+               'estimatedTotal',
+               'itinerary',
+               'tripDate',
+               'status',
+               'createdAt',
+               'updatedAt'
+             ])
+          && trip.destination is string
+          && trip.destination.size() > 0
+          && trip.destination.size() <= 80
+          && trip.days is int
+          && trip.days >= 1
+          && trip.days <= 14
+          && trip.budget is int
+          && trip.budget >= 25
+          && trip.budget <= 100000
+          && trip.estimatedTotal is int
+          && trip.estimatedTotal >= 0
+          && trip.pace in ['Relaxed', 'Balanced', 'Packed']
+          && trip.interests is list
+          && trip.interests.size() <= 6
+          && trip.interests.hasOnly([
+               'Nature',
+               'Food',
+               'Culture',
+               'Adventure',
+               'Shopping',
+               'Relaxation'
+             ])
+          && trip.itinerary is list
+          && trip.itinerary.size() == trip.days
+          && trip.tripDate is string
+          && trip.tripDate.size() <= 10
+          && trip.status in ['planned', 'completed']
+          && trip.createdAt is timestamp
+          && trip.updatedAt == request.time;
+    }
+
+    match /users/{userId}/trips/{tripId} {
+      allow read, delete: if ownsUserData(userId);
+      allow create: if ownsUserData(userId)
+                    && validTrip()
+                    && request.resource.data.createdAt == request.time;
+      allow update: if ownsUserData(userId)
+                    && validTrip()
+                    && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

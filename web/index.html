@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7f5">
     <meta name="description" content="Build a personal travel itinerary around your interests, travel pace, and budget with Wayfarer.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self' https://travel-7e29a.firebaseapp.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com">
     <title>Wayfarer — Your trip, thoughtfully planned</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
@@ -25,6 +25,34 @@
         </div>
         <div class="hero-stamp" aria-hidden="true">GO<br><span>YOUR</span><br>OWN WAY</div>
       </header>
+
+      <section class="auth-panel" aria-label="Wayfarer account">
+        <div class="auth-copy">
+          <p class="eyebrow">YOUR WAYFARER ACCOUNT</p>
+          <h2 id="auth-title">Sign in to sync your trips</h2>
+          <p id="auth-description">Use the same account on the website and Android app to see your saved trips everywhere.</p>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <label class="sr-only" for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="Email address" maxlength="254" required>
+          <label class="sr-only" for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required>
+          <div class="auth-actions">
+            <button id="auth-submit" class="auth-submit" type="submit" disabled>Sign in</button>
+            <button id="auth-mode-toggle" class="auth-secondary" type="button">Create account</button>
+            <button id="password-reset" class="auth-secondary" type="button">Forgot password?</button>
+          </div>
+        </form>
+        <div id="signed-in-panel" class="signed-in-panel" hidden>
+          <div class="account-avatar" aria-hidden="true">✦</div>
+          <div class="signed-in-copy">
+            <strong>Trips are syncing</strong>
+            <span id="account-email"></span>
+          </div>
+          <button id="sign-out" class="auth-secondary" type="button">Sign out</button>
+        </div>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      </section>
 
       <section class="planner-card" aria-labelledby="planner-heading">
         <div class="section-heading">
@@ -51,6 +79,10 @@
               <label class="field-label" for="budget">ACTIVITY BUDGET · USD</label>
               <div class="input-with-prefix"><span>$</span><input id="budget" name="budget" type="number" min="25" max="100000" step="1" value="600" required></div>
             </div>
+            <div class="field date-field">
+              <label class="field-label" for="trip-date">START DATE <span>· OPTIONAL</span></label>
+              <div class="input-with-suffix"><input id="trip-date" name="tripDate" type="date"><span>local</span></div>
+            </div>
           </div>
 
           <fieldset class="choice-fieldset">
@@ -68,16 +100,20 @@
           </fieldset>
 
           <button class="build-button" type="submit"><span aria-hidden="true">✦</span> Build my itinerary <span class="button-arrow" aria-hidden="true">→</span></button>
-          <p class="form-note">Your trip ideas stay on this device for now. Account sync can be added after Firebase is configured.</p>
+          <p class="form-note">Sign in with the same account in the app to keep your saved trips in sync.</p>
         </form>
       </section>
 
-      <section id="saved-section" class="saved-section" hidden aria-labelledby="saved-heading">
+      <section id="trips-section" class="trips-section" hidden aria-labelledby="trips-heading">
         <div class="saved-heading">
-          <div><p class="eyebrow">READY WHEN YOU ARE</p><h2 id="saved-heading">Your saved trip</h2></div>
-          <button type="button" id="clear-saved" class="text-button">Clear saved trip</button>
+          <div><p class="eyebrow">YOUR TRAVEL JOURNAL</p><h2 id="trips-heading">My trips</h2></div>
+          <button type="button" id="refresh-trips" class="text-button">↻ Refresh</button>
         </div>
-        <div id="saved-card" class="saved-card"></div>
+        <div class="trip-tabs" role="tablist" aria-label="Filter trips">
+          <button id="upcoming-tab" class="trip-tab is-selected" type="button" role="tab" aria-selected="true">Upcoming</button>
+          <button id="past-tab" class="trip-tab" type="button" role="tab" aria-selected="false">Past trips</button>
+        </div>
+        <div id="trip-list" class="trip-list"></div>
       </section>
 
       <section id="results" class="results" hidden aria-live="polite"></section>

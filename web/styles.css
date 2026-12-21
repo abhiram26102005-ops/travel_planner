@@ -39,6 +39,16 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .shell {
   width: min(100% - 40px, 920px);
   margin: 0 auto;
@@ -194,12 +204,156 @@ input:focus-visible {
 .planner-card {
   position: relative;
   z-index: 2;
-  margin: -20px 20px 0;
+  margin: 14px 20px 0;
   padding: 27px 30px 24px;
   background: var(--white);
   border: 1px solid rgba(28, 48, 44, 0.035);
   border-radius: 19px;
   box-shadow: 0 16px 46px rgba(28, 48, 44, 0.075);
+}
+
+.auth-panel {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.85fr) minmax(280px, 1.15fr);
+  align-items: center;
+  gap: 14px 24px;
+  margin: 14px 20px 0;
+  padding: 17px 21px;
+  border: 1px solid rgba(28, 48, 44, 0.045);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.auth-copy h2 {
+  margin: 5px 0 3px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.auth-copy > p:last-child {
+  max-width: 325px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#auth-form[hidden],
+#signed-in-panel[hidden] {
+  display: none;
+}
+
+.auth-form input {
+  width: 100%;
+  min-width: 0;
+  height: 39px;
+  padding: 0 10px;
+  color: var(--ink);
+  border: 1px solid #e8ede9;
+  border-radius: 9px;
+  outline: 0;
+  background: #fbfcfb;
+  font-size: 11px;
+}
+
+.auth-form input:focus {
+  border-color: rgba(36, 122, 104, 0.55);
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+
+.auth-submit,
+.auth-secondary,
+.trip-tab {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 750;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.auth-submit {
+  color: #fff;
+  background: var(--green);
+}
+
+.auth-submit:hover {
+  background: #1d6b5b;
+}
+
+.auth-secondary {
+  color: var(--green);
+  border-color: #e7eee8;
+  background: #fff;
+}
+
+.auth-secondary:hover {
+  border-color: #cfe2d7;
+  background: #f9fcfa;
+}
+
+.signed-in-panel {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+
+.account-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--green);
+  border-radius: 50%;
+  background: var(--pale-green);
+}
+
+.signed-in-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.signed-in-copy span {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.auth-message {
+  grid-column: 1 / -1;
+  margin: -5px 0 0;
+  color: var(--green);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.auth-message:empty {
+  display: none;
+}
+
+.auth-message.is-error {
+  color: #a23b38;
 }
 
 .section-heading,
@@ -304,6 +458,11 @@ input::placeholder {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-top: 17px;
+}
+
+.date-field {
+  grid-column: 1 / -1;
+  max-width: calc(50% - 8px);
 }
 
 .field {
@@ -431,12 +590,12 @@ input::placeholder {
 }
 
 .results,
-.saved-section {
+.trips-section {
   margin: 22px 20px 0;
 }
 
 .results[hidden],
-.saved-section[hidden] {
+.trips-section[hidden] {
   display: none;
 }
 
@@ -461,8 +620,7 @@ input::placeholder {
 }
 
 .personalized-note,
-.day-card,
-.saved-card {
+.day-card {
   margin-top: 12px;
   padding: 17px;
   border: 1px solid rgba(28, 48, 44, 0.035);
@@ -598,24 +756,116 @@ input::placeholder {
   font-size: 11px;
 }
 
-.saved-card {
+.trip-tabs {
   display: flex;
-  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #eaf0eb;
+}
+
+.trip-tab {
+  flex: 1;
+  color: var(--muted);
+  background: transparent;
+}
+
+.trip-tab.is-selected {
+  color: var(--green-dark);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(28, 48, 44, 0.07);
+}
+
+.trip-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.trip-list:empty::after {
+  grid-column: 1 / -1;
+  padding: 22px 18px;
+  color: var(--muted);
+  border: 1px dashed #d9e3dc;
+  border-radius: 15px;
+  content: "No trips here yet. Build and save an itinerary to get started.";
+  font-size: 12px;
+  text-align: center;
+}
+
+.trip-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid rgba(28, 48, 44, 0.04);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(28, 48, 44, 0.045);
+}
+
+.trip-card-heading {
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
 }
 
-.saved-card h3 {
+.trip-card h3 {
+  overflow-wrap: anywhere;
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 19px;
   font-weight: 500;
 }
 
-.saved-card p {
+.trip-card p {
   margin: 5px 0 0;
   color: var(--muted);
   font-size: 12px;
+}
+
+.trip-status {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  color: var(--green);
+  border-radius: 999px;
+  background: var(--pale-green);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.trip-status.is-past {
+  color: #6c7484;
+  background: #eef0f4;
+}
+
+.trip-card-summary {
+  margin-top: 12px !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+}
+
+.trip-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.trip-card-actions .action-button {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 10px;
+}
+
+.trip-loading {
+  grid-column: 1 / -1;
+  padding: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
 }
 
 .footer {
@@ -684,7 +934,8 @@ input::placeholder {
   }
 
   .results,
-  .saved-section {
+  .trips-section,
+  .auth-panel {
     margin-inline: 42px;
   }
 
@@ -744,8 +995,27 @@ input::placeholder {
   }
 
   .planner-card {
-    margin: -17px 7px 0;
+    margin: 12px 7px 0;
     padding: 23px 17px 19px;
+  }
+
+  .auth-panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 12px 7px 0;
+    padding: 15px;
+  }
+
+  .auth-copy > p:last-child {
+    max-width: 360px;
+  }
+
+  .auth-form {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-actions {
+    gap: 5px;
   }
 
   .section-heading h2 {
@@ -774,8 +1044,16 @@ input::placeholder {
   }
 
   .results,
-  .saved-section {
+  .trips-section {
     margin-inline: 7px;
+  }
+
+  .trip-list {
+    grid-template-columns: 1fr;
+  }
+
+  .date-field {
+    max-width: none;
   }
 
   .activity {

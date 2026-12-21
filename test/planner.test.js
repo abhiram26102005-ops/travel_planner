@@ -3,8 +3,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { createItineraryText, optimizeItinerary } from "../web/planner.js";
+import {
+  formatTripDate,
+  isPastTrip,
+  legacySavedTripToDocument,
+  toTripDocument,
+} from "../web/src/trip-utils.js";
 
-const catalogUrl = new URL("../web/shared/activities.json", import.meta.url);
+const catalogUrl = new URL("../web/public/shared/activities.json", import.meta.url);
 const activities = JSON.parse(await readFile(catalogUrl, "utf8"));
 
 test("shared activity catalog contains unique, usable ideas", () => {
@@ -52,4 +58,52 @@ test("shared itinerary text includes the destination and day assignments", () =>
   assert.match(text, /^My 1-day trip to Kyoto/);
   assert.match(text, /Estimated activity spend: \$\d+/);
   assert.ok(text.includes("Day 1 · "));
+});
+
+test("saved trip documents keep the complete itinerary for both clients", () => {
+  const plan = optimizeItinerary(activities, { days: 2, budget: 240, pace: "Balanced" });
+  const saved = toTripDocument({
+    destination: "  Kyoto, Japan ",
+    days: 2,
+    budget: 240,
+    pace: "Balanced",
+    interests: ["Culture"],
+    estimatedTotal: plan.estimatedTotal,
+    plan,
+    tripDate: "2027-04-12",
+  });
+
+  assert.equal(saved.destination, "Kyoto, Japan");
+  assert.equal(saved.status, "planned");
+  assert.equal(saved.itinerary.length, 2);
+  assert.equal(saved.itinerary.flat().length, plan.activities.length);
+  assert.equal(saved.itinerary[0][0].name, plan.days[0][0].name);
+});
+
+test("past trip classification respects completion and end dates", () => {
+  const today = new Date(2027, 3, 10);
+  assert.equal(isPastTrip({ status: "planned", tripDate: "2027-04-01", days: 2 }, today), true);
+  assert.equal(isPastTrip({ status: "planned", tripDate: "2027-04-09", days: 2 }, today), false);
+  assert.equal(isPastTrip({ status: "planned", tripDate: "2027-04-08", days: 2 }, today), true);
+  assert.equal(isPastTrip({ status: "completed", tripDate: "", days: 3 }, today), true);
+  assert.equal(isPastTrip({ status: "planned", tripDate: "", days: 3 }, today), false);
+  assert.equal(formatTripDate("not-a-date"), "Dates flexible");
+});
+
+test("legacy browser-saved trips are converted into complete cloud trip documents", () => {
+  const plan = optimizeItinerary(activities, { days: 2, budget: 240, pace: "Balanced" });
+  const saved = legacySavedTripToDocument({
+    destination: "Kyoto",
+    days: 2,
+    budget: 240,
+    pace: "Balanced",
+    interests: ["Culture"],
+    estimatedTotal: plan.estimatedTotal,
+    itinerary: createItineraryText("Kyoto", plan).split("\n").slice(2).join("\n"),
+  }, activities);
+
+  assert.equal(saved.destination, "Kyoto");
+  assert.equal(saved.itinerary.flat().length, plan.activities.length);
+  assert.equal(saved.estimatedTotal, plan.estimatedTotal);
+  assert.throws(() => legacySavedTripToDocument({ days: 1000000000 }, activities), /trip length/i);
 });

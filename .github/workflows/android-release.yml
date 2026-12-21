@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "app/**"
-      - "web/shared/**"
+      - "web/public/shared/**"
       - "build.gradle"
       - "gradle.properties"
       - "gradle/**"

@@ -595,7 +595,8 @@ input::placeholder {
 }
 
 .results[hidden],
-.trips-section[hidden] {
+.trips-section[hidden],
+.planner-card[hidden] {
   display: none;
 }
 

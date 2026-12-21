@@ -9,6 +9,7 @@ import {
 const INTERESTS = ["Nature", "Food", "Culture", "Adventure", "Shopping", "Relaxation"];
 const LEGACY_TRIP_KEY = "wayfarer.savedTrip";
 const plannerForm = document.querySelector("#planner-form");
+const plannerSection = document.querySelector("#planner-section");
 const results = document.querySelector("#results");
 const authForm = document.querySelector("#auth-form");
 const authMessage = document.querySelector("#auth-message");
@@ -68,10 +69,10 @@ function authErrorMessage(error) {
 function setAuthMode(mode) {
   authMode = mode;
   const isSignUp = mode === "sign-up";
-  document.querySelector("#auth-title").textContent = isSignUp ? "Create your travel account" : "Sign in to sync your trips";
+  document.querySelector("#auth-title").textContent = isSignUp ? "Create your travel account" : "Sign in to use Wayfarer";
   document.querySelector("#auth-description").textContent = isSignUp
-    ? "Create one account to carry your travel journal between the website and Android app."
-    : "Use the same account on the website and Android app to see your saved trips everywhere.";
+    ? "Create one account to open Wayfarer on the website and Android app."
+    : "Sign in to open the planner and travel journal on both platforms.";
   document.querySelector("#auth-submit").textContent = isSignUp ? "Create account" : "Sign in";
   document.querySelector("#auth-mode-toggle").textContent = isSignUp ? "Already have an account? Sign in" : "Create account";
   document.querySelector("#password").autocomplete = isSignUp ? "new-password" : "current-password";
@@ -125,7 +126,13 @@ function updateAuthUi(user) {
   const signedIn = Boolean(user);
   authForm.hidden = signedIn;
   document.querySelector("#signed-in-panel").hidden = !signedIn;
+  plannerSection.hidden = !signedIn;
   tripsSection.hidden = !signedIn;
+  if (!signedIn) {
+    results.hidden = true;
+    results.replaceChildren();
+    currentTrip = null;
+  }
   const saveButton = results.querySelector(".action-row .action-button");
   if (saveButton) {
     saveButton.textContent = signedIn ? "♡  Save trip" : "♡  Sign in to save";
@@ -142,7 +149,10 @@ function updateAuthUi(user) {
     tripsUnsubscribe = undefined;
     userTrips = [];
     tripList.replaceChildren();
-    setAuthMessage("Sign in with the same account in the app to keep your saved trips in sync.");
+    plannerForm.reset();
+    setPace("Balanced");
+    setInterests([]);
+    setAuthMessage("Sign in to open the planner and your saved trips.");
   }
 }
 
@@ -490,6 +500,10 @@ for (const button of document.querySelectorAll(".pace-option")) {
 
 plannerForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!currentUser) {
+    setAuthMessage("Sign in to use the Wayfarer planner.", true);
+    return;
+  }
   if (!plannerForm.reportValidity()) return;
   try {
     currentTrip = buildTrip(new FormData(plannerForm));

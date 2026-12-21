@@ -1,6 +1,6 @@
 # Wayfarer
 
-Wayfarer is a travel-planning website and Android app. The Android app loads the same Vercel-hosted client as the website, so both share Firebase authentication, live Firestore trip data, and the same planner.
+Wayfarer is a travel-planning website and Android app. Both require sign-in before the planner or travel journal can be opened. The Android app loads the same Vercel-hosted client as the website, so both share Firebase authentication, live Firestore trip data, and the same planner.
 
 ## Features
 

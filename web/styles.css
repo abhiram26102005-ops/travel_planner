@@ -1253,3 +1253,256 @@ input::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+
+.shell [hidden] {
+  display: none !important;
+}
+
+.shell:not(.auth-required) {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 5;
+  inset: auto 50% max(12px, env(safe-area-inset-bottom)) auto;
+  transform: translateX(50%);
+  width: min(460px, calc(100% - 24px));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px;
+  border: 1px solid #dbe8e1;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 12px 40px #143b3730;
+}
+
+.bottom-nav button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 15px;
+  color: #4b6259;
+  background: transparent;
+  font: inherit;
+  font-size: clamp(0.65rem, 2.8vw, 0.78rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bottom-nav button:hover,
+.bottom-nav button[aria-current="page"] {
+  color: var(--green-dark);
+  background: var(--pale-green);
+}
+
+.nav-icon {
+  font-size: 1.38rem;
+  line-height: 1;
+}
+
+.workspace-panel {
+  margin: 20px 7px 0;
+  padding: clamp(20px, 4vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--white);
+}
+
+.workspace-heading h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.7rem);
+  letter-spacing: -0.05em;
+  color: var(--green-dark);
+}
+
+.workspace-heading p,
+.workspace-status,
+.place-description,
+.place-destination {
+  color: #50665e;
+  line-height: 1.5;
+}
+
+.workspace-heading p {
+  margin: 5px 0 22px;
+}
+
+.workspace-status {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.discover-form,
+.profile-form {
+  display: grid;
+  gap: 14px;
+}
+
+.discover-form {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  margin-bottom: 17px;
+}
+
+.profile-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.workspace-panel label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.workspace-panel input,
+.workspace-panel select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #ccdbd4;
+  border-radius: 11px;
+  color: var(--ink);
+  background: #f7faf8;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.workspace-panel .auth-submit {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+
+.profile-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+#profile-section .signed-in-panel {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+#profile-section .signed-in-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.places-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 14px;
+}
+
+.places-grid:not(:empty) {
+  margin-top: 14px;
+}
+
+.place-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #dbe8e1;
+  border-radius: 16px;
+  background: #f8fbf9;
+  overflow-wrap: anywhere;
+}
+
+.place-card h3 {
+  margin: 5px 0 2px;
+  line-height: 1.3;
+}
+
+.place-category {
+  margin: 0;
+  color: #216252;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.place-description,
+.place-destination {
+  margin: 2px 0 8px;
+  font-size: 0.88rem;
+}
+
+.place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.place-map {
+  color: #216252;
+  font-size: 0.87rem;
+  font-weight: 700;
+}
+
+.bookmark-button {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid #b9d0c5;
+  border-radius: 10px;
+  background: var(--white);
+  color: #174d40;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bookmark-button[aria-pressed="true"] {
+  background: var(--pale-green);
+}
+
+.bookmark-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.itinerary-place-actions {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.bookmark-icon {
+  width: 36px;
+  padding: 0;
+  font-size: 1.22rem;
+}
+
+.shell:not(.auth-required) + .toast {
+  bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 540px) {
+  .workspace-panel {
+    margin-top: 8px;
+  }
+
+  .discover-form,
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .discover-form button {
+    justify-self: start;
+  }
+}

@@ -26,7 +26,7 @@
         <div class="hero-stamp" aria-hidden="true">GO<br><span>YOUR</span><br>OWN WAY</div>
       </header>
 
-      <section class="auth-panel" aria-label="Wayfarer account">
+      <section id="auth-panel" class="auth-panel" aria-label="Wayfarer account">
         <div class="auth-copy">
           <p class="eyebrow">YOUR WAYFARER ACCOUNT</p>
           <h2 id="auth-title">Sign in to use Wayfarer</h2>
@@ -47,14 +47,6 @@
             <button id="password-reset" class="auth-secondary" type="button">Forgot password?</button>
           </div>
         </form>
-        <div id="signed-in-panel" class="signed-in-panel" hidden>
-          <div class="account-avatar" aria-hidden="true">✦</div>
-          <div class="signed-in-copy">
-            <strong>Trips are syncing</strong>
-            <span id="account-email"></span>
-          </div>
-          <button id="sign-out" class="auth-secondary" type="button">Sign out</button>
-        </div>
         <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
       </section>
 
@@ -62,7 +54,7 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">A BETTER WAY TO GET AWAY</p>
-            <h2 id="planner-heading">Let's plan your escape</h2>
+            <h2 id="planner-heading" tabindex="-1">Let's plan your escape</h2>
           </div>
           <span class="step-badge">01 <span>/ 01</span></span>
         </div>
@@ -108,6 +100,33 @@
         </form>
       </section>
 
+      <section id="discover-section" class="workspace-panel" hidden aria-labelledby="discover-heading">
+        <div class="workspace-heading">
+          <h2 id="discover-heading" tabindex="-1">Discover</h2>
+          <p>Find things to do around your next destination.</p>
+        </div>
+        <form id="discover-form" class="discover-form">
+          <label>Destination
+            <input id="discover-destination" name="destination" maxlength="80" placeholder="e.g. Kyoto, Japan" required>
+          </label>
+          <label>Interest
+            <select id="discover-category" name="category"><option value="">All interests</option></select>
+          </label>
+          <button class="auth-submit" type="submit">Find ideas</button>
+        </form>
+        <p id="discover-status" class="workspace-status" role="status">Enter a destination to explore activity ideas.</p>
+        <div id="discover-list" class="places-grid"></div>
+      </section>
+
+      <section id="saved-section" class="workspace-panel" hidden aria-labelledby="saved-heading">
+        <div class="workspace-heading">
+          <h2 id="saved-heading" tabindex="-1">Saved Places</h2>
+          <p>Your bookmarks are shared across devices when you sign in with the same account.</p>
+        </div>
+        <p id="places-status" class="workspace-status" role="status"></p>
+        <div id="saved-places" class="places-grid"></div>
+      </section>
+
       <section id="trips-section" class="trips-section" hidden aria-labelledby="trips-heading">
         <div class="saved-heading">
           <div><p class="eyebrow">YOUR TRAVEL JOURNAL</p><h2 id="trips-heading">My trips</h2></div>
@@ -121,6 +140,61 @@
       </section>
 
       <section id="results" class="results" hidden aria-live="polite"></section>
+
+      <section id="profile-section" class="workspace-panel" hidden aria-labelledby="profile-heading">
+        <div class="workspace-heading">
+          <h2 id="profile-heading" tabindex="-1">Profile</h2>
+          <p>Manage the details on your Wayfarer account.</p>
+        </div>
+        <form id="profile-form" class="profile-form">
+          <label>Email address
+            <input id="profile-email" type="email" autocomplete="email" readonly>
+          </label>
+          <label>Full name
+            <input name="name" maxlength="80" autocomplete="name" placeholder="Your name">
+          </label>
+          <label>Mobile number
+            <input name="mobile" type="tel" maxlength="25" autocomplete="tel" placeholder="+91 98765 43210">
+          </label>
+          <label>Gender
+            <select name="gender">
+              <option value="">Select or leave blank</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="non-binary">Non-binary</option>
+              <option value="self-described">Self-described</option>
+              <option value="prefer-not-to-say">Prefer not to say</option>
+            </select>
+          </label>
+          <div class="profile-actions">
+            <button class="auth-submit" type="submit" disabled>Save profile</button>
+            <p id="profile-status" class="workspace-status" role="status"></p>
+          </div>
+        </form>
+        <div id="signed-in-panel" class="signed-in-panel" hidden>
+          <div class="account-avatar" aria-hidden="true">✦</div>
+          <div class="signed-in-copy">
+            <strong>Signed in</strong>
+            <span id="account-email"></span>
+          </div>
+          <button id="sign-out" class="auth-secondary" type="button">Sign out</button>
+        </div>
+      </section>
+
+      <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation" hidden>
+        <button type="button" data-page="home" aria-current="page" aria-controls="planner-section">
+          <span class="nav-icon" aria-hidden="true">&#8962;</span>Home
+        </button>
+        <button type="button" data-page="discover" aria-controls="discover-section">
+          <span class="nav-icon" aria-hidden="true">&#10023;</span>Discover
+        </button>
+        <button type="button" data-page="saved" aria-controls="saved-section trips-section">
+          <span class="nav-icon" aria-hidden="true">&#9825;</span>Saved Places
+        </button>
+        <button type="button" data-page="profile" aria-controls="profile-section">
+          <span class="nav-icon" aria-hidden="true">&#9673;</span>Profile
+        </button>
+      </nav>
 
       <footer class="footer">
         <a class="footer-brand" href="/">✦ WAYFARER</a>

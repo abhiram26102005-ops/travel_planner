@@ -65,6 +65,33 @@ service cloud.firestore {
           && trip.updatedAt == request.time;
     }
 
+    function validProfile() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'mobile', 'gender'])
+          && data.get('name', '') is string && data.get('name', '').size() <= 80
+          && data.get('mobile', '') is string && data.get('mobile', '').size() <= 25
+          && data.get('gender', '') in ['', 'woman', 'man', 'non-binary', 'self-described', 'prefer-not-to-say'];
+    }
+
+    function validPlace() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['name', 'destination', 'category'])
+          && data.keys().hasOnly(['name', 'destination', 'category'])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+          && data.destination is string && data.destination.size() > 0 && data.destination.size() <= 80
+          && data.category in ['Nature', 'Food', 'Culture', 'Adventure', 'Shopping', 'Relaxation'];
+    }
+
+    match /users/{userId} {
+      allow get: if ownsUserData(userId);
+      allow create, update: if ownsUserData(userId) && validProfile();
+    }
+
+    match /users/{userId}/places/{placeId} {
+      allow read, delete: if ownsUserData(userId);
+      allow create, update: if ownsUserData(userId) && validPlace();
+    }
+
     match /users/{userId}/trips/{tripId} {
       allow read, delete: if ownsUserData(userId);
       allow create: if ownsUserData(userId)

@@ -1,0 +1,211 @@
+﻿const PROFILE_FIELDS = ["name", "mobile", "gender"];
+
+function placeId(place) {
+  return JSON.stringify([place.name, place.destination].map((part) => part.trim().normalize("NFC").toLowerCase()))
+    .replaceAll("%", "%25")
+    .replaceAll("/", "%2F");
+}
+
+export function createWorkspace({ makeElement, showToast }) {
+  const discoverForm = document.querySelector("#discover-form");
+  const discoverList = document.querySelector("#discover-list");
+  const discoverStatus = document.querySelector("#discover-status");
+  const savedList = document.querySelector("#saved-places");
+  const placesStatus = document.querySelector("#places-status");
+  const profileForm = document.querySelector("#profile-form");
+  const profileSubmit = profileForm.querySelector("button");
+  const profileStatus = document.querySelector("#profile-status");
+  let session;
+
+  function updateBookmarkButtons() {
+    for (const button of document.querySelectorAll("[data-bookmark]")) {
+      const { name, destination } = JSON.parse(button.dataset.bookmark);
+      const id = placeId({ name, destination });
+      const saved = Boolean(session?.places.has(id));
+      button.disabled = !session?.placesReady || session.pending.has(id);
+      button.setAttribute("aria-pressed", String(saved));
+      button.setAttribute("aria-label", `${saved ? "Remove saved place" : "Save place"}: ${name}, ${destination}`);
+      button.textContent = button.classList.contains("bookmark-icon")
+        ? (saved ? "♥" : "♡")
+        : (saved ? "Remove" : "Save place");
+      button.title = saved ? "Remove saved place" : "Save place";
+    }
+  }
+
+  function bookmark(place, compact = false) {
+    const button = makeElement("button", `bookmark-button${compact ? " bookmark-icon" : ""}`);
+    button.type = "button";
+    button.dataset.bookmark = JSON.stringify(place);
+    const saved = Boolean(session?.places.has(placeId(place)));
+    button.disabled = !session?.placesReady || session.pending.has(placeId(place));
+    button.setAttribute("aria-pressed", String(saved));
+    button.setAttribute("aria-label", `${saved ? "Remove saved place" : "Save place"}: ${place.name}, ${place.destination}`);
+    button.textContent = compact ? (saved ? "♥" : "♡") : (saved ? "Remove" : "Save place");
+    return button;
+  }
+
+  function placeCard(place, description) {
+    const card = makeElement("article", "place-card");
+    const map = makeElement("a", "place-map", "See on Maps ↗");
+    map.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} in ${place.destination}`)}`;
+    map.target = "_blank";
+    map.rel = "noopener noreferrer";
+    const actions = makeElement("div", "place-actions");
+    actions.append(map, bookmark(place));
+    card.append(makeElement("p", "place-category", place.category), makeElement("h3", "", place.name),
+      makeElement("p", "place-destination", place.destination));
+    if (description) card.append(makeElement("p", "place-description", description));
+    card.append(actions);
+    return card;
+  }
+
+  function renderSaved() {
+    savedList.replaceChildren();
+    if (!session) return;
+    const places = [...session.places.values()];
+    for (const place of places) savedList.append(placeCard(place));
+    if (session.placesReady) {
+      placesStatus.textContent = places.length
+        ? `${places.length} saved ${places.length === 1 ? "place" : "places"}`
+        : "Save an idea from Discover or an itinerary to see it here.";
+    }
+    updateBookmarkButtons();
+  }
+
+  function connect(user, firestore, db, activities, interests) {
+    for (const unsubscribe of session?.subscriptions ?? []) unsubscribe();
+    session = undefined;
+    profileForm.reset();
+    discoverForm.reset();
+    discoverList.replaceChildren();
+    savedList.replaceChildren();
+    profileSubmit.disabled = true;
+    profileStatus.textContent = "";
+    placesStatus.textContent = "";
+    discoverStatus.textContent = "Enter a destination to explore activity ideas.";
+    if (!user) return;
+
+    const category = discoverForm.elements.category;
+    category.length = 1;
+    for (const interest of interests) category.add(new Option(interest, interest));
+    document.querySelector("#profile-email").value = user.email || "";
+    const placesRef = firestore.collection(db, "users", user.uid, "places");
+    const profileRef = firestore.doc(db, "users", user.uid);
+    const active = {
+      firestore, placesRef, profileRef, activities, subscriptions: [],
+      places: new Map(), pending: new Set(), profile: {}, edited: new Set(),
+      placesReady: false, profileReady: false,
+    };
+    session = active;
+    placesStatus.textContent = "Loading saved places…";
+    profileStatus.textContent = "Loading profile…";
+
+    active.subscriptions.push(firestore.onSnapshot(placesRef, (snapshot) => {
+      if (session !== active) return;
+      active.places = new Map(snapshot.docs.map((doc) => [doc.id, doc.data()]));
+      active.placesReady = true;
+      renderSaved();
+    }, () => {
+      if (session !== active) return;
+      active.placesReady = false;
+      placesStatus.textContent = "Couldn't sync saved places. Refresh to try again.";
+      updateBookmarkButtons();
+    }));
+
+    active.subscriptions.push(firestore.onSnapshot(profileRef, (snapshot) => {
+      if (session !== active) return;
+      active.profile = snapshot.data() ?? {};
+      for (const field of PROFILE_FIELDS) {
+        if (!active.edited.has(field)) profileForm.elements[field].value = active.profile[field] ?? "";
+      }
+      if (!active.profileReady) profileStatus.textContent = "";
+      active.profileReady = true;
+      profileSubmit.disabled = Boolean(active.profileSaving);
+    }, () => {
+      if (session !== active) return;
+      active.profileReady = false;
+      profileSubmit.disabled = true;
+      profileStatus.textContent = "Couldn't load your profile. Refresh to try again.";
+    }));
+  }
+
+  discoverForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!session) return;
+    const destination = discoverForm.elements.destination.value.trim();
+    if (!destination) {
+      discoverStatus.textContent = "Enter a destination to find activity ideas.";
+      return;
+    }
+    const category = discoverForm.elements.category.value;
+    const ideas = session.activities.filter((idea) => !category || idea.category === category);
+    discoverStatus.textContent = `${ideas.length} activity ideas near ${destination}. Use Maps to find local options.`;
+    discoverList.replaceChildren(...ideas.map((idea) => placeCard(
+      { name: idea.name, destination, category: idea.category }, idea.description,
+    )));
+  });
+
+  document.querySelector("#app-shell").addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-bookmark]");
+    const active = session;
+    if (!button || !active?.placesReady) return;
+    const place = JSON.parse(button.dataset.bookmark);
+    const id = placeId(place);
+    if (active.pending.has(id)) return;
+    const removing = active.places.has(id);
+    active.pending.add(id);
+    updateBookmarkButtons();
+    try {
+      const ref = active.firestore.doc(active.placesRef, id);
+      if (removing) await active.firestore.deleteDoc(ref);
+      else await active.firestore.setDoc(ref, place);
+      if (session === active) showToast(removing ? "Place removed." : "Place saved.");
+    } catch {
+      if (session === active) showToast("Couldn't update your saved places. Try again.");
+    } finally {
+      active.pending.delete(id);
+      if (session === active) updateBookmarkButtons();
+    }
+  });
+
+  profileForm.addEventListener("input", ({ target }) => {
+    if (PROFILE_FIELDS.includes(target.name)) session?.edited.add(target.name);
+  });
+
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const active = session;
+    if (!active?.profileReady || active.profileSaving) return;
+    const updates = Object.fromEntries([...active.edited].map((field) => [field, profileForm.elements[field].value.trim()]));
+    if (Object.hasOwn(updates, "mobile") && updates.mobile && !/^\+?[0-9 .()-]{5,24}$/.test(updates.mobile)) {
+      profileStatus.textContent = "Enter a valid mobile number, including your country code if needed.";
+      profileForm.elements.mobile.focus();
+      return;
+    }
+    if (Object.keys(updates).length === 0) {
+      profileStatus.textContent = "Your profile is up to date.";
+      return;
+    }
+    active.profileSaving = true;
+    profileSubmit.disabled = true;
+    profileStatus.textContent = "Saving profile…";
+    try {
+      await active.firestore.setDoc(active.profileRef, updates, { merge: true });
+      if (session !== active) return;
+      for (const field of Object.keys(updates)) {
+        if (profileForm.elements[field].value.trim() === updates[field]) {
+          active.edited.delete(field);
+          profileForm.elements[field].value = active.profile[field] ?? updates[field];
+        }
+      }
+      profileStatus.textContent = active.edited.size ? "Profile saved. You have more changes to save." : "Profile saved.";
+    } catch {
+      if (session === active) profileStatus.textContent = "Couldn't save your profile. Try again.";
+    } finally {
+      active.profileSaving = false;
+      if (session === active) profileSubmit.disabled = !active.profileReady;
+    }
+  });
+
+  return { bookmark, connect };
+}

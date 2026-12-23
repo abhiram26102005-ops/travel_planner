@@ -1,3 +1,4 @@
+import { createWorkspace } from "./workspace.js";
 import { createItineraryText, optimizeItinerary } from "../planner.js";
 import {
   formatTripDate,
@@ -29,6 +30,7 @@ let firebaseAuth;
 let firebaseFirestore;
 let firebaseServices;
 let tripsUnsubscribe;
+const workspace = createWorkspace({ makeElement, showToast });
 
 function showToast(message) {
   toast.textContent = message;
@@ -127,8 +129,8 @@ function updateAuthUi(user) {
   document.querySelector("#app-shell").classList.toggle("auth-required", !signedIn);
   authForm.hidden = signedIn;
   document.querySelector("#signed-in-panel").hidden = !signedIn;
-  plannerSection.hidden = !signedIn;
-  tripsSection.hidden = !signedIn;
+  selectPage("home");
+  workspace.connect(user, firebaseFirestore, firebaseServices.db, activities, INTERESTS);
   if (!signedIn) {
     results.hidden = true;
     results.replaceChildren();
@@ -142,7 +144,7 @@ function updateAuthUi(user) {
 
   if (signedIn) {
     document.querySelector("#account-email").textContent = user.email || "Signed in";
-    setAuthMessage("Your saved trips are linked to your Wayfarer account.");
+    setAuthMessage("");
     refreshTrips();
     migrateLegacyTrip(user);
   } else {
@@ -273,6 +275,7 @@ function renderTrips() {
 }
 
 function openTrip(trip) {
+  selectPage("home");
   const storedDays = Array.isArray(trip.itinerary) ? trip.itinerary : [];
   currentTrip = {
     destination: trip.destination,
@@ -416,7 +419,10 @@ function renderPlan(trip) {
         mapLink.rel = "noopener noreferrer";
       }
       mapLink.setAttribute("aria-label", `Find ${activity.name} in ${trip.destination} on Google Maps`);
-      row.append(copy, mapLink);
+      const place = { name: activity.name, destination: trip.destination, category: activity.category };
+      const placeActions = makeElement("div", "itinerary-place-actions");
+      placeActions.append(mapLink, workspace.bookmark(place, true));
+      row.append(copy, placeActions);
       card.append(row);
     });
     dayGrid.append(card);
@@ -499,6 +505,34 @@ for (const button of document.querySelectorAll(".pace-option")) {
   button.addEventListener("click", () => setPace(button.dataset.pace));
 }
 
+function selectPage(page, focus = false) {
+  const signedIn = Boolean(currentUser);
+  document.querySelector("#bottom-nav").hidden = !signedIn;
+  document.querySelector("#auth-panel").hidden = signedIn;
+  document.querySelector(".hero").hidden = signedIn && page !== "home";
+  document.querySelector(".footer").hidden = signedIn && page !== "home";
+  plannerSection.hidden = !signedIn || page !== "home";
+  results.hidden = !signedIn || page !== "home" || !currentTrip;
+  tripsSection.hidden = !signedIn || page !== "saved";
+  for (const view of ["discover", "saved", "profile"]) {
+    document.querySelector(`#${view}-section`).hidden = !signedIn || page !== view;
+  }
+  for (const button of document.querySelectorAll("#bottom-nav [data-page]")) {
+    if (button.dataset.page === page) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  if (focus) {
+    const heading = page === "home" ? "#planner-heading" : `#${page}-heading`;
+    document.querySelector(heading).focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+document.querySelector("#bottom-nav").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-page]");
+  if (button && currentUser) selectPage(button.dataset.page, true);
+});
+
 plannerForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!currentUser) {
@@ -525,7 +559,7 @@ document.querySelector("#sign-out").addEventListener("click", async () => {
   try {
     await firebaseAuth.signOut(firebaseServices.auth);
   } catch (error) {
-    setAuthMessage(authErrorMessage(error), true);
+    showToast(authErrorMessage(error));
     console.error("Firebase sign-out failed", error);
   }
 });

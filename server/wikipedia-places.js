@@ -30,7 +30,39 @@ async function query(parameters) {
   return result.query?.pages ?? [];
 }
 
+const INDIA_PLACES = {
+  Nature: ["Kovalam", "Periyar National Park", "Valley of Flowers National Park", "Jog Falls", "Dal Lake", "Sundarbans National Park", "Kaziranga National Park", "Chilika Lake", "Yumthang Valley", "Athirappilly Falls", "Eravikulam National Park", "Radhanagar Beach"],
+  Culture: ["Taj Mahal", "Hampi", "Ajanta Caves", "Ellora Caves", "Konark Sun Temple", "Amber Fort", "Brihadisvara Temple, Thanjavur", "Red Fort", "Sanchi", "Golden Temple"],
+  Food: ["Chandni Chowk", "Manek Chowk, Ahmedabad", "Sardar Market", "Russell Market"],
+  Adventure: ["Chadar Trek", "Sandakphu", "Auli, India", "Roopkund", "Kedarkantha", "Dzukou Valley"],
+  Shopping: ["Laad Bazaar", "Dilli Haat", "Colaba Causeway", "Johari Bazaar", "New Market, Kolkata"],
+  Relaxation: ["Varkala Beach", "Marari Beach", "Palolem Beach", "Kumarakom", "Bekal Beach", "Alappuzha"],
+};
+
+async function indiaPlaces(category) {
+  const groups = category ? [[category, INDIA_PLACES[category]]] : Object.entries(INDIA_PLACES);
+  const entries = groups.flatMap(([interest, titles]) => titles.slice(0, category ? 12 : 3)
+    .map((title) => ({ title, interest })));
+  const pages = await query({
+    titles: entries.map(({ title }) => title).join("|"),
+    redirects: 1,
+    prop: "pageterms",
+    wbptterms: "description",
+  });
+  const byTitle = new Map(pages.map((page) => [page.title, page]));
+  return entries.flatMap(({ title, interest }) => {
+    const page = byTitle.get(title);
+    return Number.isInteger(page?.pageid) ? [{
+      name: page.title,
+      category: interest,
+      description: (page.terms?.description?.[0] ?? "").slice(0, 240),
+      sourceUrl: `https://en.wikipedia.org/?curid=${page.pageid}`,
+    }] : [];
+  });
+}
+
 export async function wikipediaPlaces(destination, category) {
+  if (/^(india|bharat|republic of india)$/i.test(destination)) return indiaPlaces(category);
   const cities = await query({
     generator: "search",
     gsrsearch: destination,
@@ -72,7 +104,7 @@ export async function wikipediaPlaces(destination, category) {
       description: description.slice(0, 240),
       sourceUrl: `https://en.wikipedia.org/?curid=${page.pageid}`,
     });
-    if (places.length === 6) break;
+    if (places.length === 12) break;
   }
   return places;
 }

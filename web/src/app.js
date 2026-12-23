@@ -438,7 +438,15 @@ function renderPlan(trip) {
   shareButton.addEventListener("click", shareTrip);
   actions.append(saveButton, shareButton);
 
-  results.append(heading, note, dayGrid, actions);
+  const placesSection = makeElement("section", "workspace-panel");
+  const placesHeading = makeElement("div", "workspace-heading");
+  placesHeading.append(makeElement("h2", "", `Places to visit in ${trip.destination}`));
+  const placesStatus = makeElement("p", "workspace-status", "Finding named places?");
+  placesStatus.setAttribute("role", "status");
+  const placesList = makeElement("div", "places-grid");
+  placesSection.append(placesHeading, placesStatus, placesList);
+  results.append(heading, placesSection, note, dayGrid, actions);
+  workspace.showTripPlaces(trip, placesList, placesStatus);
   results.hidden = false;
 }
 

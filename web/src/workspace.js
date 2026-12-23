@@ -141,6 +141,43 @@ export function createWorkspace({ makeElement, showToast }) {
     }));
   }
 
+  async function requestPlaces(active, destination, category, signal) {
+    const token = await active.user.getIdToken();
+    const response = await fetch("/api/suggest-places", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ destination, category }),
+      signal,
+    });
+    if (!response.ok) throw new Error("Suggestions unavailable");
+    const { places } = await response.json();
+    return Array.isArray(places) ? places : [];
+  }
+
+  async function showTripPlaces(trip, list, status) {
+    const active = session;
+    if (!active) return;
+    const categories = trip.interests?.length ? trip.interests : [""];
+    const responses = await Promise.allSettled(categories.map((category) =>
+      requestPlaces(active, trip.destination, category, AbortSignal.timeout(15_000))));
+    if (session !== active || !list.isConnected) return;
+    const places = new Map();
+    for (let index = 0; index < 12; index++) {
+      for (const response of responses) {
+        const idea = response.status === "fulfilled" && response.value[index];
+        if (idea && !places.has(idea.name)) places.set(idea.name, idea);
+      }
+    }
+    const suggestions = [...places.values()].slice(0, 18);
+    status.textContent = suggestions.length
+      ? `${suggestions.length} named places to explore. Check travel times before combining stops.`
+      : "No named places found. Try a nearby city or a different interest.";
+    list.replaceChildren(...suggestions.map((idea) => placeCard(
+      { name: idea.name, destination: trip.destination, category: idea.category },
+      idea.description, idea.sourceUrl,
+    )));
+  }
+
   function renderDiscover(ideas, destination) {
     discoverList.replaceChildren(...ideas.map((idea) => placeCard(
       { name: idea.name, destination, category: idea.category }, idea.description, idea.sourceUrl,
@@ -166,15 +203,7 @@ export function createWorkspace({ makeElement, showToast }) {
     discoverStatus.textContent = `Finding places near ${destination}?`;
 
     try {
-      const token = await active.user.getIdToken();
-      const response = await fetch("/api/suggest-places", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ destination, category }),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error("Suggestions unavailable");
-      const { places } = await response.json();
+      const places = await requestPlaces(active, destination, category, controller.signal);
       if (session !== active) return;
       if (!Array.isArray(places) || !places.length) throw new Error("No suggestions");
       renderDiscover(places, destination);
@@ -256,5 +285,5 @@ export function createWorkspace({ makeElement, showToast }) {
     }
   });
 
-  return { bookmark, connect };
+  return { bookmark, connect, showTripPlaces };
 }

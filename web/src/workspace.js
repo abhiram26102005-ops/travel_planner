@@ -45,14 +45,22 @@ export function createWorkspace({ makeElement, showToast }) {
     return button;
   }
 
-  function placeCard(place, description) {
+  function placeCard(place, description, sourceUrl) {
     const card = makeElement("article", "place-card");
     const map = makeElement("a", "place-map", "See on Maps ↗");
     map.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} in ${place.destination}`)}`;
     map.target = "_blank";
     map.rel = "noopener noreferrer";
     const actions = makeElement("div", "place-actions");
-    actions.append(map, bookmark(place));
+    actions.append(map);
+    if (typeof sourceUrl === "string" && /^https:\/\/en\.wikipedia\.org\/\?curid=\d+$/.test(sourceUrl)) {
+      const source = makeElement("a", "place-map", "Wikipedia ?");
+      source.href = sourceUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      actions.append(source);
+    }
+    actions.append(bookmark(place));
     card.append(makeElement("p", "place-category", place.category), makeElement("h3", "", place.name),
       makeElement("p", "place-destination", place.destination));
     if (description) card.append(makeElement("p", "place-description", description));
@@ -135,7 +143,7 @@ export function createWorkspace({ makeElement, showToast }) {
 
   function renderDiscover(ideas, destination) {
     discoverList.replaceChildren(...ideas.map((idea) => placeCard(
-      { name: idea.name, destination, category: idea.category }, idea.description,
+      { name: idea.name, destination, category: idea.category }, idea.description, idea.sourceUrl,
     )));
   }
 
@@ -170,12 +178,12 @@ export function createWorkspace({ makeElement, showToast }) {
       if (session !== active) return;
       if (!Array.isArray(places) || !places.length) throw new Error("No suggestions");
       renderDiscover(places, destination);
-      discoverStatus.textContent = `${places.length} AI-suggested places near ${destination}. Check Maps before visiting.`;
+      discoverStatus.textContent = `${places.length} ${places.length === 1 ? "place" : "places"} near ${destination}.`;
     } catch {
       if (session !== active) return;
       const ideas = active.activities.filter((idea) => !category || idea.category === category);
       renderDiscover(ideas, destination);
-      discoverStatus.textContent = "AI suggestions are unavailable. Showing activity ideas from the catalog.";
+      discoverStatus.textContent = "No matching places available. Showing activity ideas from the catalog.";
     } finally {
       clearTimeout(timeout);
       if (session === active) {

@@ -22,7 +22,7 @@ firebase login
 firebase deploy --only firestore:rules --project travel-7e29a
 ```
 
-Install the Firebase CLI with `npm install --global firebase-tools` if it is not already installed. Vercel redeploys the site from `main`; the Android app wraps that same hosted website, so web features reach both platforms after deployment. Users must sign in with the same account on each. Activity suggestions use local scoring logic rather than an external generative-AI service. Prices and venue suggestions are illustrative; confirm availability and local details before traveling.
+Install the Firebase CLI with `npm install --global firebase-tools` if it is not already installed. Vercel redeploys the site from `main`; the Android app wraps that same hosted website, so web features reach both platforms after deployment. Users must sign in with the same account on each. The itinerary builder uses local scoring rules. Discover uses the server-side Vercel AI Gateway to suggest named places and can show catalog ideas if the service is unavailable. Prices and venue suggestions are illustrative; confirm availability and local details before traveling.
 
 ## Run the website locally
 

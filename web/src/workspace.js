@@ -1,4 +1,4 @@
-﻿const PROFILE_FIELDS = ["name", "mobile", "gender"];
+const PROFILE_FIELDS = ["name", "mobile", "gender"];
 
 function placeId(place) {
   return JSON.stringify([place.name, place.destination].map((part) => part.trim().normalize("NFC").toLowerCase()))
@@ -8,6 +8,7 @@ function placeId(place) {
 
 export function createWorkspace({ makeElement, showToast }) {
   const discoverForm = document.querySelector("#discover-form");
+  const discoverSubmit = discoverForm.querySelector("button");
   const discoverList = document.querySelector("#discover-list");
   const discoverStatus = document.querySelector("#discover-status");
   const savedList = document.querySelector("#saved-places");
@@ -73,16 +74,19 @@ export function createWorkspace({ makeElement, showToast }) {
   }
 
   function connect(user, firestore, db, activities, interests) {
+    session?.discoverRequest?.abort();
     for (const unsubscribe of session?.subscriptions ?? []) unsubscribe();
     session = undefined;
     profileForm.reset();
     discoverForm.reset();
+    discoverSubmit.disabled = false;
+    discoverList.removeAttribute("aria-busy");
     discoverList.replaceChildren();
     savedList.replaceChildren();
     profileSubmit.disabled = true;
     profileStatus.textContent = "";
     placesStatus.textContent = "";
-    discoverStatus.textContent = "Enter a destination to explore activity ideas.";
+    discoverStatus.textContent = "Enter a destination to get suggestions.";
     if (!user) return;
 
     const category = discoverForm.elements.category;
@@ -92,7 +96,7 @@ export function createWorkspace({ makeElement, showToast }) {
     const placesRef = firestore.collection(db, "users", user.uid, "places");
     const profileRef = firestore.doc(db, "users", user.uid);
     const active = {
-      firestore, placesRef, profileRef, activities, subscriptions: [],
+      user, firestore, placesRef, profileRef, activities, subscriptions: [],
       places: new Map(), pending: new Set(), profile: {}, edited: new Set(),
       placesReady: false, profileReady: false,
     };
@@ -129,20 +133,57 @@ export function createWorkspace({ makeElement, showToast }) {
     }));
   }
 
-  discoverForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!session) return;
-    const destination = discoverForm.elements.destination.value.trim();
-    if (!destination) {
-      discoverStatus.textContent = "Enter a destination to find activity ideas.";
-      return;
-    }
-    const category = discoverForm.elements.category.value;
-    const ideas = session.activities.filter((idea) => !category || idea.category === category);
-    discoverStatus.textContent = `${ideas.length} activity ideas near ${destination}. Use Maps to find local options.`;
+  function renderDiscover(ideas, destination) {
     discoverList.replaceChildren(...ideas.map((idea) => placeCard(
       { name: idea.name, destination, category: idea.category }, idea.description,
     )));
+  }
+
+  discoverForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const active = session;
+    if (!active || active.discoverRequest) return;
+    const destination = discoverForm.elements.destination.value.trim();
+    if (!destination) {
+      discoverStatus.textContent = "Enter a destination to find places.";
+      return;
+    }
+    const category = discoverForm.elements.category.value;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 16_000);
+    active.discoverRequest = controller;
+    discoverSubmit.disabled = true;
+    discoverList.replaceChildren();
+    discoverList.setAttribute("aria-busy", "true");
+    discoverStatus.textContent = `Finding places near ${destination}?`;
+
+    try {
+      const token = await active.user.getIdToken();
+      const response = await fetch("/api/suggest-places", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ destination, category }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("Suggestions unavailable");
+      const { places } = await response.json();
+      if (session !== active) return;
+      if (!Array.isArray(places) || !places.length) throw new Error("No suggestions");
+      renderDiscover(places, destination);
+      discoverStatus.textContent = `${places.length} AI-suggested places near ${destination}. Check Maps before visiting.`;
+    } catch {
+      if (session !== active) return;
+      const ideas = active.activities.filter((idea) => !category || idea.category === category);
+      renderDiscover(ideas, destination);
+      discoverStatus.textContent = "AI suggestions are unavailable. Showing activity ideas from the catalog.";
+    } finally {
+      clearTimeout(timeout);
+      if (session === active) {
+        active.discoverRequest = undefined;
+        discoverSubmit.disabled = false;
+        discoverList.removeAttribute("aria-busy");
+      }
+    }
   });
 
   document.querySelector("#app-shell").addEventListener("click", async (event) => {

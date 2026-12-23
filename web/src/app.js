@@ -1,3 +1,4 @@
+import { INTERESTS } from "./interests.js";
 import { createWorkspace } from "./workspace.js";
 import { createItineraryText, optimizeItinerary } from "../planner.js";
 import {
@@ -7,7 +8,6 @@ import {
   toTripDocument,
 } from "./trip-utils.js";
 
-const INTERESTS = ["Nature", "Food", "Culture", "Adventure", "Shopping", "Relaxation"];
 const LEGACY_TRIP_KEY = "wayfarer.savedTrip";
 const plannerForm = document.querySelector("#planner-form");
 const plannerSection = document.querySelector("#planner-section");
